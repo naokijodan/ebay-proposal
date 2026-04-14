@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>eBay 個別出品 ツール運用提案</title>
+<style>
+  :root {
+    --bg: #fafaf8;
+    --ink: #1a1a1a;
+    --sub: #555;
+    --accent: #c0392b;
+    --accent-soft: #fbeeec;
+    --line: #e3e0d8;
+    --card: #ffffff;
+    --short: #2c7a7b;
+    --mid: #b7791f;
+    --long: #6b46c1;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.85;
+    font-size: 18px;
+  }
+  .wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 48px 40px 80px;
+  }
+  header.hero {
+    text-align: center;
+    padding: 40px 20px 48px;
+    border-bottom: 2px solid var(--line);
+    margin-bottom: 48px;
+  }
+  header.hero .eyebrow {
+    display: inline-block;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 18px;
+  }
+  header.hero h1 {
+    font-size: 34px;
+    margin: 0 0 14px;
+    line-height: 1.4;
+  }
+  header.hero p.lead {
+    color: var(--sub);
+    margin: 0;
+    font-size: 17px;
+  }
+  section { margin-bottom: 64px; }
+  h2 {
+    font-size: 26px;
+    border-left: 6px solid var(--accent);
+    padding-left: 16px;
+    margin: 0 0 22px;
+  }
+  h3 {
+    font-size: 20px;
+    margin: 32px 0 14px;
+  }
+  p { margin: 0 0 16px; }
+
+  .intro-box {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 24px 28px;
+  }
+  .intro-box p:last-child { margin-bottom: 0; }
+
+  .video-wrap {
+    margin: 20px 0 8px;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.12);
+    background: #000;
+  }
+
+  table.strategy {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 22px 0 8px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    font-size: 16px;
+  }
+  table.strategy th, table.strategy td {
+    padding: 18px 20px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--line);
+  }
+  table.strategy th {
+    background: #f3f1ea;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--sub);
+  }
+  table.strategy tr:last-child td { border-bottom: none; }
+  table.strategy td.layer {
+    font-weight: 700;
+    width: 24%;
+  }
+  table.strategy tr.short td.layer { color: var(--short); }
+  table.strategy tr.mid td.layer { color: var(--mid); }
+  table.strategy tr.long td.layer { color: var(--long); }
+
+  .layer-banner {
+    border-radius: 14px;
+    padding: 32px 36px;
+    margin: 0 0 28px;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+  .layer-banner.short { background: linear-gradient(135deg, #2c7a7b 0%, #38a3a5 100%); }
+  .layer-banner.mid { background: linear-gradient(135deg, #b7791f 0%, #d69e2e 100%); }
+  .layer-banner.long { background: linear-gradient(135deg, #6b46c1 0%, #9f7aea 100%); }
+  .layer-banner .step-label {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    background: rgba(255,255,255,0.22);
+    padding: 6px 16px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+  .layer-banner h2 {
+    font-size: 30px;
+    color: #fff;
+    border: none;
+    padding: 0;
+    margin: 0 0 10px;
+    line-height: 1.35;
+  }
+  .layer-banner .subtitle {
+    font-size: 16px;
+    margin: 0;
+    opacity: 0.92;
+  }
+
+  .click-hint {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #fff8e1;
+    border: 1px solid #f0d97a;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 18px 0;
+    font-size: 15px;
+    color: #6b5314;
+  }
+  .click-hint .icon {
+    font-size: 20px;
+  }
+
+  .article-card .open-btn {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 10px 18px;
+    background: var(--short);
+    color: #fff;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+  .article-card.mid .open-btn { background: var(--mid); }
+  .article-card.long .open-btn { background: var(--long); }
+  .article-card .open-btn::after {
+    content: " →";
+  }
+
+  .article-card {
+    display: block;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--short);
+    border-radius: 8px;
+    padding: 24px 28px;
+    margin: 18px 0;
+    text-decoration: none;
+    color: var(--ink);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .article-card.mid { border-left-color: var(--mid); }
+  .article-card.long { border-left-color: var(--long); }
+  .article-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+  }
+  .article-card .label {
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    color: var(--short);
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .article-card.mid .label { color: var(--mid); }
+  .article-card.long .label { color: var(--long); }
+  .article-card .title {
+    font-size: 19px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+  .article-card .desc {
+    font-size: 16px;
+    color: var(--sub);
+    line-height: 1.85;
+    margin: 0;
+  }
+  .article-card .url {
+    display: block;
+    font-size: 13px;
+    color: #999;
+    margin-top: 12px;
+    word-break: break-all;
+  }
+
+  .tools-divider {
+    text-align: center;
+    margin: 80px 0 48px;
+    position: relative;
+  }
+  .tools-divider::before {
+    content: "";
+    display: block;
+    height: 1px;
+    background: var(--line);
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+  }
+  .tools-divider span {
+    display: inline-block;
+    background: var(--bg);
+    padding: 0 24px;
+    position: relative;
+    font-size: 14px;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .tools-intro h2 {
+    font-size: 30px;
+    border: none;
+    padding: 0;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .tools-intro p.lead {
+    text-align: center;
+    color: var(--sub);
+    font-size: 17px;
+    margin-bottom: 36px;
+  }
+
+  .tool-card {
+    display: block;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin: 20px 0;
+    text-decoration: none;
+    color: var(--ink);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .tool-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(0,0,0,0.08);
+  }
+  .tool-card .tool-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .tool-card .tool-icon {
+    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #10a37f 0%, #1a7f64 100%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 800;
+  }
+  .tool-card .tool-meta {
+    flex: 1;
+  }
+  .tool-card .tool-label {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .tool-card .tool-title {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.4;
+    margin: 0;
+  }
+  .tool-card .tool-desc {
+    font-size: 16px;
+    color: var(--sub);
+    line-height: 1.85;
+    margin: 0 0 14px;
+  }
+  .tool-card .tool-usecase {
+    background: #f7f5ee;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    font-size: 15px;
+    color: #5a4f2a;
+  }
+  .tool-card .tool-usecase strong {
+    display: block;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    color: #8a7230;
+    margin-bottom: 4px;
+  }
+  .tool-card .open-btn {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 12px 22px;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+  .tool-card .open-btn::after {
+    content: " →";
+  }
+
+  footer {
+    text-align: center;
+    color: #999;
+    font-size: 12px;
+    padding-top: 40px;
+    border-top: 1px solid var(--line);
+    margin-top: 40px;
+  }
+
+  @media (max-width: 720px) {
+    body { font-size: 16px; }
+    .wrap { padding: 28px 18px 60px; }
+    header.hero h1 { font-size: 26px; }
+    h2 { font-size: 21px; }
+    h3 { font-size: 18px; }
+    table.strategy { font-size: 14px; }
+    table.strategy th, table.strategy td { padding: 12px 14px; }
+    .layer-banner { padding: 24px 22px; }
+    .layer-banner h2 { font-size: 23px; }
+    .article-card { padding: 20px 22px; }
+    .article-card .title { font-size: 17px; }
+    .article-card .desc { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="eyebrow">PROPOSAL</span>
+    <h1>eBay 個別出品<br>ツール運用提案</h1>
+    <p class="lead">中井さんの3層戦略に沿って、各ステップでどのツールをどう使うかを提案します</p>
+  </header>
+
+  <section>
+    <h2>まずはこちらの動画からご覧ください</h2>
+    <p>この記事の使い方と、紹介しているツールの使い方を1本の動画にまとめています。記事を読み進める前に、まずはこちらで全体像をご確認ください。</p>
+    <div class="video-wrap">
+      <div style="padding:64.95% 0 0 0;position:relative;"><iframe src="https://player.vimeo.com/video/1182903744?h=57ab912417&amp;badge=0&amp;autopause=0&amp;player_id=0&amp;app_id=58479" frameborder="0" allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share" referrerpolicy="strict-origin-when-cross-origin" style="position:absolute;top:0;left:0;width:100%;height:100%;" title="ツールの使い方と出品までの流れ 2026-04-14 16.54.13"></iframe></div>
+      <script src="https://player.vimeo.com/api/player.js"></script>
+    </div>
+  </section>
+
+  <section>
+    <h2>前提 — 中井さんの3層戦略</h2>
+    <p>ツールの提案に入る前に、前提となる<strong>中井さんの3層戦略(ショート／ミドル／ロング)</strong>を整理しておきます。リサーチ・商品選定はこの骨格に沿って進めていただき、そのうえで各層に合わせたツールの使い方をご提案します。</p>
+    <table class="strategy">
+      <thead>
+        <tr>
+          <th>層</th>
+          <th>狙い</th>
+          <th>リサーチ方法</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="short">
+          <td class="layer">ショートテール</td>
+          <td>短期で売れる／売上を作る／アカウントを強くする</td>
+          <td>過去3日間で2個以上売れている商品<br>(7日より早くトレンド察知)</td>
+        </tr>
+        <tr class="mid">
+          <td class="layer">ミドルテール</td>
+          <td>確実に売れる主力商品</td>
+          <td>1〜3ヶ月で確実に売れている商品を仕入れる</td>
+        </tr>
+        <tr class="long">
+          <td class="layer">ロングテール</td>
+          <td>低競合・高利益のピックアップ</td>
+          <td>直近で売れた利益商品を探す<br>(ライバル少・単発で大きな利益)</td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="background: #fff8e1; border: 1px solid #f0d97a; border-radius: 8px; padding: 16px 20px; margin-top: 18px; font-size: 15px; color: #6b5314; line-height: 1.8;">
+      <strong>在庫について</strong><br>
+      スクールの基本運用方針は<strong>無在庫</strong>です。ただし、3層それぞれでリサーチを深めていく中で、商品によっては<strong>有在庫として組み合わせる判断</strong>が入ってきます。端的に「無在庫／有在庫」と二択で決める話ではなく、リサーチの結果として組み合わさっていくものとお考えください。
+    </div>
+    <p style="font-size: 14px; color: var(--sub); margin-top: 14px;">※ この3層は順番に積み上げていくのが基本です。まずは ショートテール で売上とアカウントを温め、次に ミドルテール で主力を作り、最後に ロングテール で利益率を押し上げます。</p>
+  </section>
+
+  <section>
+    <div class="layer-banner short">
+      <span class="step-label">STEP 1</span>
+      <h2>ショートテール<br>— 売上用商品で土台を作る</h2>
+      <p class="subtitle">短期で売れる商品を見つけて、売上とアカウントを温める最初のステップ</p>
+    </div>
+
+    <div class="intro-box">
+      <p>まずショートテールで売れる商品についてです。これは過去のリサーチ会の中から<strong>トレンドリサーチ系</strong>をピックアップしたものと、利益ではなく<strong>「売上用商品」</strong>の記事をピックアップしたURLを貼り付けておきます。こちらの記事を参考に学習していただく形になります。</p>
+      <p>これが<strong>一番最初のリサーチと、商品の選定のステップ</strong>になっていくと思います。まずはショートテールの売上用商品について、順番に確認してください。</p>
+    </div>
+
+    <h3>参考記事 — 順番に確認してください</h3>
+
+    <div class="click-hint">
+      <span class="icon">👆</span>
+      <span>下のカードをクリック(タップ)すると、スクール内の記事ページが新しいタブで開きます。<strong>STEP 1-1 から順番に</strong>進めてください。</span>
+    </div>
+
+    <a class="article-card" href="https://money-goose.net/archives/501" target="_blank" rel="noopener">
+      <div class="label">STEP 1-1 / ビギナー研修リサーチ</div>
+      <div class="title">セラーリサーチで売上を上げよう</div>
+      <p class="desc">まず、これが「セラーリサーチで売上を上げよう」というテーマのスクール・ビギナー向け研修リサーチ動画です。最初に必ずこちらを確認してください。</p>
+      <span class="url">money-goose.net/archives/501</span>
+      <span class="open-btn">記事を開く</span>
+    </a>
+
+    <a class="article-card" href="https://money-goose.net/archives/499" target="_blank" rel="noopener">
+      <div class="label">STEP 1-2 / 参考セラー選定</div>
+      <div class="title">参考セラーの選定方法</div>
+      <p class="desc">リサーチを続けていく中で「この人を参考にしよう」「真似してみよう」と思えるようなセラーの選定方法に関する記事です。これも大変重要ですので、必ず確認してください。</p>
+      <span class="url">money-goose.net/archives/499</span>
+      <span class="open-btn">記事を開く</span>
+    </a>
+
+    <a class="article-card" href="https://money-goose.net/archives/497" target="_blank" rel="noopener">
+      <div class="label">STEP 1-3 / 売上用リサーチの基本</div>
+      <div class="title">売上用リサーチの基本</div>
+      <p class="desc">こちらは売上用リサーチの基本となる記事です。今回のショートテールで「売上用商品」を見つけるにあたって、最も基準となるリサーチ方法です。記事中の動画を見て実践していただくのが、売上を上げるための一番の近道です。</p>
+      <span class="url">money-goose.net/archives/497</span>
+      <span class="open-btn">記事を開く</span>
+    </a>
+
+    <a class="article-card" href="https://money-goose.net/archives/5988" target="_blank" rel="noopener">
+      <div class="label">STEP 1-4 / トレンドリサーチ実践</div>
+      <div class="title">最近のリサーチ会 — トレンドリサーチ実践編</div>
+      <p class="desc">ショートテールの最後です。最近のリサーチ会の動画で、その中で「トレンドリサーチ」の実践をしています。非常に実践的な内容で、最近のキーワードを見つけて、そこからショートテールで売れていく商品を見つけていく流れです。最近のリサーチ会でやっている内容なので、まずはこちらを参考にしてください。</p>
+      <span class="url">money-goose.net/archives/5988</span>
+      <span class="open-btn">記事を開く</span>
+    </a>
+  </section>
+
+  <section>
+    <div class="layer-banner mid">
+      <span class="step-label">STEP 2</span>
+      <h2>ミドルテール<br>— 縦積みで主力を作る</h2>
+      <p class="subtitle">1〜3ヶ月で確実に売れている商品を見つけて、アカウントの芯を作る</p>
+    </div>
+
+    <div class="intro-box">
+      <p><strong>中井さんより:</strong><br>次にミドルテールで売れていく商品を探す場合は、<strong>3ヶ月間もしくは1ヶ月間で確実に売れている商品</strong>を仕入れていきます。基本は無在庫で進めつつ、リサーチの結果次第で<strong>有在庫として組み合わせる判断になる商品</strong>も出てきます。下記のコンテンツを参考にしてください。</p>
+      <p>やはり<strong>縦積みで売れる商品を作ったほうが、確実にアカウントが強くなります</strong>。それがミドルテールの商品につながっていきます。</p>
+    </div>
+
+    <h3>参考記事 — 順番に確認してください</h3>
+
+    <div class="click-hint">
+      <span class="icon">👆</span>
+      <span>下のカードをクリック(タップ)すると、スクール内の記事ページが新しいタブで開きます。<strong>STEP 2-1 から順番に</strong>進めてください。</span>
+    </div>
+
+    <a class="article-card mid" href="https://money-goose.net/archives/2216" target="_blank" rel="noopener">
+      <div class="label">STEP 2-1 / ミドルテールの基本</div>
+      <div class="title">1〜3ヶ月で確実に売れる商品を仕入れる</div>
+      <p class="desc">中井さんが「ミドルテールはまずこれを参考に」と指定された記事です。1ヶ月もしくは3ヶ月で確実に売れている商品を見つけて仕入れていく、ミドルテールの基本となるコンテンツです。ここがミドルテールの土台になります。</p>
+      <span class="url">money-goose.net/archives/2216</span>
+      <span class="open-btn">記事を開く</span>
+    </a>
+
+    <a class="article-card mid" href="https://money-goose.net/archives/2047" target="_blank" rel="noopener">
+      <div class="label">STEP 2-2 / 新品を中古で売る</div>
+      <div class="title">よく売れる新品の中古品を販売する方法</div>
+      <p class="desc">ミドルテール向けにもう一本、参考になる記事です。新品を中古品として販売するアプローチで、VeRO回避にもつながりやすく、縦積み商品の候補を広げていく上で有効な手法です。STEP 2-1 と合わせて読んでください。</p>
+      <span class="url">money-goose.net/archives/2047</span>
+      <span class="open-btn">記事を開く</span>
+    </a>
+  </section>
+
+  <section>
+    <div class="layer-banner long">
+      <span class="step-label">STEP 3</span>
+      <h2>ロングテール<br>— 数を撃って大きな利益を拾う</h2>
+      <p class="subtitle">直近で売れた利益商品を、大量に出品して一発を狙う</p>
+    </div>
+
+    <div class="intro-box">
+      <p>中井さんのお話にある<strong>「直近で売れたもの」から利益の大きな商品を見つけて出品していく</strong>手法です。すぐには売れないかもしれませんし、全く売れないかもしれません。ですが、売れたときには大きな利益が出ます。</p>
+      <p>こういう商品こそ、<strong>無在庫で大量に出品して、数を撃つ戦法</strong>になってきます。ショート・ミドルで土台を作ったうえで、ロングテールで利益率を押し上げるイメージです。</p>
+    </div>
+
+    <h3>参考記事 — 順番に確認してください</h3>
+
+    <div class="click-hint">
+      <span class="icon">👆</span>
+      <span>下のカードをクリック(タップ)すると、スクール内の記事ページが新しいタブで開きます。<strong>STEP 3-1 から順番に</strong>進めてください。</span>
+    </div>
+
+    <a class="article-card long" href="https://money-goose.net/archives/511" target="_blank" rel="noopener">
+      <div class="label">STEP 3-1 / 利益商品リサーチ</div>
+      <div class="title">利益商品リサーチ</div>
+      <p class="desc">ロングテールの入口となる「利益商品リサーチ」の基本記事です。大きな利益の取れる商品をどう見つけていくか、その考え方と手順が解説されています。まずはここから読んでください。</p>
+      <span class="url">money-goose.net/archives/511</span>
+      <span class="open-btn">記事を開く</span>
+    </a>
+
+    <a class="article-card long" href="https://money-goose.net/archives/2018" target="_blank" rel="noopener">
+      <div class="label">STEP 3-2 / 直近販売履歴からの抽出</div>
+      <div class="title">直近の販売履歴から利益商品を探す方法</div>
+      <p class="desc">中井さんがリサーチ会で毎回やっている手法に直結する記事です。直近で売れた商品のなかから、ライバルが少なく単発で大きな利益の取れるものを拾っていくやり方を解説しています。STEP 3-1 と必ずセットで読んでください。</p>
+      <span class="url">money-goose.net/archives/2018</span>
+      <span class="open-btn">記事を開く</span>
+    </a>
+
+    <a class="article-card long" href="https://money-goose.net/archives/6115" target="_blank" rel="noopener">
+      <div class="label">STEP 3-3 / リサーチ会 実践</div>
+      <div class="title">2026年4月8日 リサーチ会 解説ページ</div>
+      <p class="desc">最新のリサーチ会の解説ページです。ロングテールの商品を直近の販売履歴から実際に拾っていく流れが、実践形式で見られます。STEP 3-1・3-2 の考え方を、実際のリサーチ会でどう動かしているのかを確認してください。</p>
+      <span class="url">money-goose.net/archives/6115</span>
+      <span class="open-btn">記事を開く</span>
+    </a>
+  </section>
+
+  <div class="tools-divider">
+    <span>TOOLS</span>
+  </div>
+
+  <section class="tools-intro">
+    <h2>ツールの提案</h2>
+    <p class="lead">ここからが本題です。3層戦略に沿って集めた商品を、どのツールでどう出品・管理していくかをご提案します。</p>
+  </section>
+
+  <section>
+    <h3 style="margin-bottom: 18px;">① EC価格計算ツール</h3>
+
+    <p>まず最初にご紹介するのが<strong>EC価格計算ツール</strong>です。AIを使わずに個別出品で運用されている方も多く利用されているツールで、APIキーなどは不要、<strong>ブックマークしておけばいつでもアクセスできる</strong>Webツールです。出品前の価格決定のベースになるので、最初に押さえておいてください。</p>
+
+    <div class="click-hint">
+      <span class="icon">👆</span>
+      <span>下のカードをクリック(タップ)すると、該当ページが新しいタブで開きます。「使い方ガイド」を先に読んでから、「ツール本体」をブックマークしてご利用ください。</span>
+    </div>
+
+    <a class="tool-card" href="https://naokijodan.github.io/price-calc-guide/" target="_blank" rel="noopener">
+      <div class="tool-head">
+        <div class="tool-icon" style="background: linear-gradient(135deg, #805ad5 0%, #b794f4 100%);">¥</div>
+        <div class="tool-meta">
+          <div class="tool-label">TOOL 01 / 価格計算</div>
+          <h4 class="tool-title">EC価格計算ツール 使い方ガイド</h4>
+        </div>
+      </div>
+      <p class="tool-desc">EC価格計算ツールの使い方を解説したガイドページです。どんな項目を入力して、どんな計算結果が返ってくるのか、実際の画面とあわせて確認できます。まずはこちらで使い方を確認してください。</p>
+      <div class="tool-usecase">
+        <strong>使いどころ</strong>
+        個別出品で<strong>販売価格を決める場面</strong>で使います。AIを使わずに運用したい場合でもそのまま使えるので、今回の運用では最初に押さえるべきツールです。ショート／ミドル／ロングのどの層でも共通で利用します。
+      </div>
+      <span class="open-btn" style="background: #805ad5;">使い方ガイドを開く</span>
+    </a>
+
+    <a class="tool-card" href="https://naokijodan.github.io/ec-price-calculator/" target="_blank" rel="noopener">
+      <div class="tool-head">
+        <div class="tool-icon" style="background: linear-gradient(135deg, #805ad5 0%, #b794f4 100%);">🧮</div>
+        <div class="tool-meta">
+          <div class="tool-label">TOOL 01 / ツール本体(ブックマーク推奨)</div>
+          <h4 class="tool-title">EC価格計算ツール 本体</h4>
+        </div>
+      </div>
+      <p class="tool-desc">ツール本体のURLです。<strong>このページをブックマークしておけば、いつでもすぐにアクセスできます</strong>。使い方ガイドで流れを理解した後、こちらをブラウザのブックマークに登録してお使いください。</p>
+      <div class="tool-usecase">
+        <strong>ブックマーク推奨</strong>
+        毎回検索で探すのは手間なので、ブラウザの「お気に入り／ブックマーク」に必ず登録しておいてください。個別出品のたびに開くツールです。
+      </div>
+      <span class="open-btn" style="background: #805ad5;">ツール本体を開く</span>
+    </a>
+  </section>
+
+  <section>
+    <h3 style="margin-bottom: 18px;">② SEOタイトル作成君(スクール提供のGPTs)</h3>
+
+    <p>次にご紹介するのが<strong>SEOタイトル作成君</strong>です。<strong>個別登録時に有用なタイトルやコンディションの作成</strong>に使えるツールで、EC価格計算ツール(TOOL 01)と組み合わせると、出品作業の流れが大きくスムーズになります。</p>
+
+    <div class="click-hint">
+      <span class="icon">👆</span>
+      <span>下のカードをクリック(タップ)すると、GPTsのページが新しいタブで開きます。ChatGPTへのログインが必要です。</span>
+    </div>
+
+    <a class="tool-card" href="https://chatgpt.com/g/g-d7PvL1Nid-seotaitoruzuo-cheng-jun" target="_blank" rel="noopener">
+      <div class="tool-head">
+        <div class="tool-icon">AI</div>
+        <div class="tool-meta">
+          <div class="tool-label">TOOL 02 / スクール提供GPTs</div>
+          <h4 class="tool-title">SEOタイトル作成君</h4>
+        </div>
+      </div>
+      <p class="tool-desc">スクールで提供しているGPTsです。メルカリなどの商品情報を与えると、<strong>eBay用のSEOタイトルとコンディション説明文を自動で作成</strong>してくれます。商品名をゼロから考える必要がなくなり、個別出品の負担が大きく減ります。</p>
+      <div class="tool-usecase">
+        <strong>使いどころ</strong>
+        ショート／ミドル／ロングのどの層でも、リサーチで見つけた商品の<strong>タイトルとコンディション作成</strong>に使えます。メルカリなど国内サイトの商品情報をコピーして貼り付けるだけで、eBay向けに整えてくれます。
+      </div>
+      <span class="open-btn">GPTsを開く</span>
+    </a>
+
+    <a class="article-card" href="https://money-goose.net/archives/3905" target="_blank" rel="noopener" style="border-left-color: var(--accent);">
+      <div class="label" style="color: var(--accent);">TOOL 02 / 使い方ガイド</div>
+      <div class="title">SEOタイトル作成君の使用方法</div>
+      <p class="desc">SEOタイトル作成君の使い方を解説したスクール内の記事です。実際にどう商品情報を渡して、どんな出力が返ってくるのか、一連の流れが確認できます。GPTsを開く前にまずこちらで使い方を確認してください。</p>
+      <span class="url">money-goose.net/archives/3905</span>
+      <span class="open-btn" style="background: var(--accent);">使い方を見る</span>
+    </a>
+  </section>
+
+  <section>
+    <h3 style="margin-bottom: 18px;">Chrome拡張機能について</h3>
+
+    <p>ここから紹介するツールは、いずれも<strong>Chrome拡張機能</strong>です。まずは拡張機能の全体像をまとめた記事を先にご確認ください。どんな拡張機能があるか、どれを入れておくと便利かが一覧で把握できます。</p>
+
+    <p><strong>その中から、今回の運用に特に有用と思われる3つ(しらべる君／とりこみ君／みちゃった君)をピックアップしてご紹介します。</strong></p>
+
+    <div class="click-hint">
+      <span class="icon">👆</span>
+      <span>下のカードをクリック(タップ)すると、まとめページが新しいタブで開きます。</span>
+    </div>
+
+    <a class="article-card" href="https://naokijodan.github.io/bulk-tools-guide/extensions.html" target="_blank" rel="noopener" style="border-left-color: #2b6cb0;">
+      <div class="label" style="color: #2b6cb0;">拡張機能まとめ</div>
+      <div class="title">便利な拡張機能まとめ</div>
+      <p class="desc">リサーチや出品作業で便利なChrome拡張機能を一覧でまとめたページです。このあとご紹介する <strong>しらべる君・とりこみ君・みちゃった君</strong> も、この一覧の中に含まれています。まずはこちらで全体像を確認してから、個別のツールに進んでください。</p>
+      <span class="url">naokijodan.github.io/bulk-tools-guide/extensions.html</span>
+      <span class="open-btn" style="background: #2b6cb0;">一覧を見る</span>
+    </a>
+  </section>
+
+  <section>
+    <h3 style="margin-bottom: 18px;">③ しらべる君(Chrome拡張機能)</h3>
+
+    <p>ピックアップした3つの拡張機能の1つ目が<strong>しらべる君</strong>です。これは<strong>テラピークなどのリサーチで、その商品が利益が取れるかどうかを調べたり、その商品をメルカリで検索する</strong>のに使えるツールです。リサーチ作業の時間を大幅に短縮できます。</p>
+
+    <div class="click-hint">
+      <span class="icon">👆</span>
+      <span>下のカードをクリック(タップ)すると、ガイドページが新しいタブで開きます。</span>
+    </div>
+
+    <a class="tool-card" href="https://naokijodan.github.io/bulk-tools-guide/shiraberu-kun-guide.html" target="_blank" rel="noopener">
+      <div class="tool-head">
+        <div class="tool-icon" style="background: linear-gradient(135deg, #2b6cb0 0%, #4299e1 100%);">🔍</div>
+        <div class="tool-meta">
+          <div class="tool-label">TOOL 03 / Chrome拡張機能</div>
+          <h4 class="tool-title">しらべる君 ガイド</h4>
+        </div>
+      </div>
+      <p class="tool-desc">しらべる君の導入方法と基本的な使い方をまとめたガイドページです。テラピークでリサーチ中に、その商品の<strong>利益が取れるかどうか</strong>を調べたり、<strong>メルカリで同一商品を検索</strong>したりする一連の動きが確認できます。</p>
+      <div class="tool-usecase">
+        <strong>使いどころ</strong>
+        ショート／ミドル／ロングのどの層でも、リサーチ中に「この商品は本当に利益が出るのか」を確認する場面で使います。テラピークからメルカリへのリサーチを行き来する時間を大きく短縮できます。
+      </div>
+      <span class="open-btn" style="background: #2b6cb0;">ガイドを開く</span>
+    </a>
+  </section>
+
+  <section>
+    <h3 style="margin-bottom: 18px;">④ とりこみ君(商品情報取得ツール)</h3>
+
+    <p>次に<strong>とりこみ君</strong>です。これは<strong>商品情報を取得できるツール</strong>で、メルカリなどの商品ページから必要な情報をまとめて引き出せます。<strong>翻訳などをする際に貼り付けるデータを、このツールで簡単に作成</strong>できます。</p>
+
+    <p>個別出品で一番面倒なのが「商品情報をコピペして整える」作業ですが、とりこみ君を使うとそのデータ作りが一気に楽になります。SEOタイトル作成君(TOOL 02)に渡すデータの準備としても有用です。</p>
+
+    <div class="click-hint">
+      <span class="icon">👆</span>
+      <span>下のカードをクリック(タップ)すると、ガイドページが新しいタブで開きます。</span>
+    </div>
+
+    <a class="tool-card" href="https://naokijodan.github.io/bulk-tools-guide/torikomi-kun-guide.html" target="_blank" rel="noopener">
+      <div class="tool-head">
+        <div class="tool-icon" style="background: linear-gradient(135deg, #2f855a 0%, #48bb78 100%);">📥</div>
+        <div class="tool-meta">
+          <div class="tool-label">TOOL 04 / 情報取得ツール</div>
+          <h4 class="tool-title">とりこみ君 ガイド</h4>
+        </div>
+      </div>
+      <p class="tool-desc">とりこみ君の導入方法と使い方をまとめたガイドページです。商品情報をどう取得して、どのような形で出力されるのかを、実際の画面と手順で確認できます。</p>
+      <div class="tool-usecase">
+        <strong>使いどころ</strong>
+        個別出品時の<strong>商品情報の下準備</strong>に使います。取得したデータは、SEOタイトル作成君(TOOL 02)に渡す素材としてそのまま使えます。リサーチで見つけた商品を「出品できる形」に整える入口のツールです。
+      </div>
+      <span class="open-btn" style="background: #2f855a;">ガイドを開く</span>
+    </a>
+  </section>
+
+  <section>
+    <h3 style="margin-bottom: 18px;">⑤ みちゃった君(重複チェックツール)</h3>
+
+    <p>次に<strong>みちゃった君</strong>です。これは<strong>すでにチェック済みの商品にチェックマークが表示される</strong>ツールです。一度見た商品がひと目でわかるので、<strong>重複リサーチ・重複出品を避ける</strong>ことができます。</p>
+
+    <p>リサーチを続けていくと「この商品、前にも見た気がする…」という場面が必ず出てきます。みちゃった君を入れておくと、同じ商品に二度時間を使うことがなくなり、リサーチ効率が大きく上がります。</p>
+
+    <div class="click-hint">
+      <span class="icon">👆</span>
+      <span>下のカードをクリック(タップ)すると、ガイドページが新しいタブで開きます。</span>
+    </div>
+
+    <a class="tool-card" href="https://naokijodan.github.io/bulk-tools-guide/michatta-kun-guide.html" target="_blank" rel="noopener">
+      <div class="tool-head">
+        <div class="tool-icon" style="background: linear-gradient(135deg, #c05621 0%, #ed8936 100%);">👁</div>
+        <div class="tool-meta">
+          <div class="tool-label">TOOL 05 / 重複チェック</div>
+          <h4 class="tool-title">みちゃった君 ガイド</h4>
+        </div>
+      </div>
+      <p class="tool-desc">みちゃった君の導入方法と使い方をまとめたガイドページです。チェック済みの商品にチェックマークが付く仕組みや、どのサイトで使えるかが確認できます。</p>
+      <div class="tool-usecase">
+        <strong>使いどころ</strong>
+        リサーチ全般で常時オンにしておくツールです。<strong>重複リサーチ・重複出品を防ぐ</strong>のが目的で、ショート／ミドル／ロングのどの層でもそのまま活躍します。リサーチ時間の無駄を減らす土台のツールです。
+      </div>
+      <span class="open-btn" style="background: #c05621;">ガイドを開く</span>
+    </a>
+  </section>
+
+  <footer>
+    作成: 椛島 ／ ベース: 中井さんのアドバイス<br>
+    ※ この資料は個別提案用です
+  </footer>
+
+</div>
+</body>
+</html>
